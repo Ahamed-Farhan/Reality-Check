@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Analysis | RealityCheck</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/video.css') }}">
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <i class="fas fa-shield-alt logo-icon"></i>
+                    <span>RealityCheck</span>
+                </a>
+                
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/text">Text Analysis</a></li>
+                    <li><a href="/image">Image Detection</a></li>
+                    <li><a href="/video" class="active">Video Analysis</a></li>
+                    {% if is_authenticated %}
+                    <li class="profile-menu">
+                        <button class="profile-btn profile-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-user-circle"></i>
+                            Profile
+                        </button>
+                        <div class="profile-dropdown">
+                            <div class="profile-email">{{ auth_email }}</div>
+                            <a href="{{ url_for('profile_page') }}">My Account</a>
+                            <a href="{{ url_for('history_page') }}">Previous Analysis</a>
+                            <a href="{{ url_for('logout') }}" class="logout-link">Log Out</a>
+                        </div>
+                    </li>
+                    {% else %}
+                    <li><button class="login-btn">Login</button></li>
+                    {% endif %}
+                </ul>
+                
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Video Analysis Model</h1>
+            <p>Detect deepfakes and AI-generated videos with our advanced model. Our system analyzes frame consistency, facial movements, and audio-visual synchronization to determine if videos were created by humans or AI.</p>
+            <div class="model-tag">87% Accuracy Rate</div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <!-- Video Analysis Container -->
+        <div class="video-analysis-container">
+            <!-- Video Upload Card -->
+            <div class="video-analysis-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-video"></i> Upload Video for Analysis</h2>
+                </div>
+                <div class="card-body">
+                    <div class="upload-container">
+                        <label class="upload-label">Drag and drop your video or click to browse:</label>
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Drag & Drop Video Here</h3>
+                            <p>Upload a video file to analyze for AI generation detection. Supported formats: MP4, MOV, AVI, WebM, MKV</p>
+                            <button class="upload-btn" id="browseBtn">
+                                <i class="fas fa-folder-open"></i> Browse Files
+                            </button>
+                            <input type="file" id="fileInput" class="file-input" accept=".mp4,.mov,.avi,.webm,.mkv,.flv">
+                            
+                            <div class="file-types">
+                                <div class="file-type">
+                                    <i class="fas fa-file-video"></i> MP4
+                                </div>
+                                <div class="file-type">
+                                    <i class="fas fa-file-video"></i> MOV
+                                </div>
+                                <div class="file-type">
+                                    <i class="fas fa-file-video"></i> AVI
+                                </div>
+                                <div class="file-type">
+                                    <i class="fas fa-file-video"></i> WebM
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Container -->
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-header">
+                            <span class="progress-label">Analyzing Video</span>
+                            <span class="progress-percentage" id="progressPercentage">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-steps">
+                            <span>Uploading</span>
+                            <span>Processing</span>
+                            <span>Analyzing Frames</span>
+                            <span>Generating Report</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview Container -->
+                    <div class="preview-container" id="previewContainer">
+                        <div class="preview-header">
+                            <h3><i class="fas fa-eye"></i> Video Preview</h3>
+                            <button class="remove-btn" id="removeBtn">
+                                <i class="fas fa-times"></i> Remove Video
+                            </button>
+                        </div>
+                        
+                        <div class="video-preview">
+                            <video id="previewVideo" class="preview-video" controls>
+                                Your browser does not support the video tag.
+                            </video>
+                            <div class="video-controls">
+                                <button class="video-control-btn" id="playPauseBtn">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button class="video-control-btn" id="muteBtn">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="video-info" id="videoInfo">
+                            <!-- Video info will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="analyze-btn" id="analyzeBtn" disabled>
+                            <i class="fas fa-search"></i> Analyze Video for AI Detection
+                        </button>
+                        <button class="clear-btn" id="clearAllBtn">
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Card -->
+            <div class="results-container" id="resultsContainer">
+                <div class="results-header">
+                    <h3><i class="fas fa-chart-bar"></i> Analysis Results</h3>
+                </div>
+                <div class="results-body">
+                    <div class="detection-result">
+                        <div class="result-label">AI-Generated Probability:</div>
+                        <div class="probability-container">
+                            <div class="probability-value confidence-high" id="probabilityValue">0%</div>
+                            <div class="probability-bar">
+                                <div class="probability-fill" id="probabilityFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-details">
+                        <h4>Detection Insights</h4>
+                        <div class="details-grid" id="detailsGrid">
+                            <!-- Details will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Model Info Card -->
+            <div class="info-card">
+                <h3><i class="fas fa-info-circle"></i> About This Model</h3>
+                <p>Our Video Analysis Model uses temporal convolutional networks trained on thousands of real and AI-generated videos.</p>
+                <br>
+                <p><strong>Detects videos from:</strong></p>
+                <ul>
+                    <li>Deepfake algorithms</li>
+                    <li>Synthesia & Hour One</li>
+                    <li>Runway ML</li>
+                    <li>AI video generators</li>
+                    <li>Face swap applications</li>
+                </ul>
+                <br>
+                <p><strong>Key Features:</strong></p>
+                <ul>
+                    <li>Frame-by-frame analysis</li>
+                    <li>Audio-visual sync detection</li>
+                    <li>High accuracy (87%)</li>
+                    <li>Multiple video format support</li>
+                    <li>Real-time progress tracking</li>
+                </ul>
+            </div>
+            
+            <!-- How to Use Card -->
+            <div class="info-card">
+                <h3><i class="fas fa-question-circle"></i> How to Use</h3>
+                <ul>
+                    <li>Drag and drop a video into the upload area</li>
+                    <li>Or click "Browse Files" to select a video</li>
+                    <li>Wait for the video preview to appear</li>
+                    <li>Click "Analyze Video for AI Detection"</li>
+                    <li>Watch the real-time analysis progress</li>
+                    <li>View detailed results and probability score</li>
+                    <li>Use "Clear All" to start over</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <div class="footer-logo">RealityCheck</div>
+                    <p>An advanced AI detection platform developed as a final year project. RealityCheck helps identify AI-generated content to promote digital authenticity and trust.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Models</h4>
+                        <ul>
+                            <li><a href="/text">Text Analysis</a></li>
+                            <li><a href="/image">Image Detection</a></li>
+                            <li><a href="/video" class="active">Video Analysis</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-column">
+                        <h4>Project</h4>
+                        <ul>
+                            <li><a href="/">Home</a></li>
+                            <li><a href="#">Research</a></li>
+                            <li><a href="#">Methodology</a></li>
+                            <li><a href="#">Team</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-column">
+                        <h4>Connect</h4>
+                        <ul>
+                            <li><a href="#">Contact</a></li>
+                            <li><a href="#">GitHub</a></li>
+                            <li><a href="#">Documentation</a></li>
+                            <li><a href="#">API</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2026 RealityCheck Final Year Project. All rights reserved. | Academic Research Project</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/video.js') }}"></script>
+</body>
+</html>

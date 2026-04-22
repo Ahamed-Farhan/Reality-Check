@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Previous Analysis | RealityCheck</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+                <span class="brand-text">RealityCheck</span>
+            </a>
+
+            <nav class="top-actions">
+                <a href="{{ url_for('profile_page') }}" class="ghost-btn">Profile</a>
+                <a href="{{ url_for('home') }}" class="ghost-btn">Home</a>
+                <a href="{{ url_for('logout') }}" class="danger-btn">Log Out</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="history-stage">
+        <div class="container">
+            <section class="history-card">
+                <div class="history-head">
+                    <h1>Previous Analysis</h1>
+                    <p>All saved analysis results for your account session.</p>
+                </div>
+
+                {% if history_rows %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>AI Probability</th>
+                                <th>Details</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in history_rows %}
+                            <tr>
+                                <td>{{ row['content_type'].title() }}</td>
+                                <td>{{ '%.2f'|format(row['ai_probability']) }}%</td>
+                                <td>{{ row['input_excerpt'] if row['input_excerpt'] else (row['file_name'] if row['file_name'] else '-') }}</td>
+                                <td>{{ row['created_at'][:19].replace('T', ' ') if row['created_at'] else '' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="empty-state">No history found yet. Run an analysis while logged in, then it will appear here.</p>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</body>
+</html>

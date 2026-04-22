@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | RealityCheck</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+                <span class="brand-text">RealityCheck</span>
+            </a>
+
+            <nav class="top-actions">
+                <a href="{{ url_for('home') }}" class="ghost-btn">Home</a>
+                <a href="{{ url_for('history_page') }}" class="ghost-btn">Previous Analysis</a>
+                <a href="{{ url_for('logout') }}" class="danger-btn">Log Out</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="profile-stage">
+        <div class="container layout">
+            <section class="account-card">
+                <div class="account-head">
+                    <span class="eyebrow">Account</span>
+                    <h1>Profile</h1>
+                </div>
+
+                <div class="account-grid">
+                    <div class="account-item">
+                        <span class="label">Email</span>
+                        <strong>{{ user['email'] }}</strong>
+                    </div>
+                    <div class="account-item">
+                        <span class="label">Joined</span>
+                        <strong>{{ user['created_at'][:19].replace('T', ' ') if user['created_at'] else 'N/A' }}</strong>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('history_page') }}" class="primary-link">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    View Previous Analysis
+                </a>
+            </section>
+
+            <section class="stats-card">
+                <h2>Analysis Summary</h2>
+                <div class="stats-grid">
+                    <article class="stat-box">
+                        <span>Text</span>
+                        <strong>{{ summary_map['text'] }}</strong>
+                    </article>
+                    <article class="stat-box">
+                        <span>Image</span>
+                        <strong>{{ summary_map['image'] }}</strong>
+                    </article>
+                    <article class="stat-box">
+                        <span>Video</span>
+                        <strong>{{ summary_map['video'] }}</strong>
+                    </article>
+                </div>
+            </section>
+
+            <section class="recent-card">
+                <div class="recent-head">
+                    <h2>Recent Activity</h2>
+                    <a href="{{ url_for('history_page') }}">See all</a>
+                </div>
+
+                {% if recent_history %}
+                <div class="recent-list">
+                    {% for row in recent_history %}
+                    <article class="recent-item">
+                        <div class="recent-main">
+                            <h3>{{ row['content_type'].title() }} analysis</h3>
+                            <p>{{ row['input_excerpt'] if row['input_excerpt'] else (row['file_name'] if row['file_name'] else 'No additional context') }}</p>
+                        </div>
+                        <div class="recent-meta">
+                            <strong>{{ '%.2f'|format(row['ai_probability']) }}%</strong>
+                            <span>{{ row['created_at'][:19].replace('T', ' ') if row['created_at'] else '' }}</span>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-state">No saved analyses yet. Run a text, image, or video analysis while logged in to populate your history.</p>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</body>
+</html>

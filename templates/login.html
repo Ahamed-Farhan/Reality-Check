@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | RealityCheck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+                <span class="brand-text">RealityCheck</span>
+            </a>
+            <div class="topbar-actions">
+                <a href="{{ url_for('home') }}" class="ghost-link">Back to home</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="login-stage">
+        <div class="container login-layout">
+            <section class="intro-panel">
+                <span class="eyebrow">Secure access</span>
+                <h1>Log in or sign in to your RealityCheck account</h1>
+
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Saved results</h3>
+                        <p>Keep text, image, and video reports organized in one account.</p>
+                    </article>
+                    <article class="feature-card">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <h3>User history</h3>
+                        <p>Review past analyses and build a complete audit trail later.</p>
+                    </article>
+                    <article class="feature-card">
+                        <i class="fas fa-shield-halved"></i>
+                        <h3>Protected access</h3>
+                        <p>Set up a secure path for account creation and returning users.</p>
+                    </article>
+                </div>
+
+            </section>
+
+            <section class="form-panel">
+                <div class="form-shell">
+                    <div class="form-header">
+                        <span class="form-badge">RealityCheck account</span>
+                        <h2>Welcome back</h2>
+                        <p>Use an existing account or create one for the next phase.</p>
+                    </div>
+
+                    {% if status_message %}
+                    <div class="status-banner status-{{ status_type }}">
+                        {{ status_message }}
+                    </div>
+                    {% endif %}
+
+                    <div class="auth-tabs" role="tablist" aria-label="Authentication modes">
+                        <button type="button" class="auth-tab{% if active_tab != 'signup' %} active{% endif %}" data-tab="login" aria-selected="{{ 'true' if active_tab != 'signup' else 'false' }}">
+                            Log In
+                        </button>
+                        <button type="button" class="auth-tab{% if active_tab == 'signup' %} active{% endif %}" data-tab="signup" aria-selected="{{ 'true' if active_tab == 'signup' else 'false' }}">
+                            Sign In
+                        </button>
+                    </div>
+
+                    <div class="auth-panels">
+                        <form class="auth-form{% if active_tab != 'signup' %} active{% endif %}" id="loginForm" method="post" action="{{ url_for('login') }}" novalidate>
+                            <input type="hidden" name="auth_mode" value="login">
+                            <input type="hidden" name="submit_label" value="login">
+
+                            <div class="field-group">
+                                <label for="loginEmail">Email address</label>
+                                <div class="field-wrap">
+                                    <i class="fas fa-envelope"></i>
+                                    <input type="email" id="loginEmail" name="email" placeholder="name@example.com" value="{{ email_value }}" autocomplete="email" required>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="loginPassword">Password</label>
+                                <div class="field-wrap">
+                                    <i class="fas fa-lock"></i>
+                                    <input type="password" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                                    <button type="button" class="password-toggle" data-target="loginPassword" aria-label="Show password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <label class="remember-option">
+                                    <input type="checkbox" name="remember">
+                                    <span>Remember me</span>
+                                </label>
+                                <span class="helper-link">Password recovery later</span>
+                            </div>
+
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-right-to-bracket"></i>
+                                Log In
+                            </button>
+                        </form>
+
+                        <form class="auth-form{% if active_tab == 'signup' %} active{% endif %}" id="signupForm" method="post" action="{{ url_for('login', tab='signup') }}" novalidate>
+                            <input type="hidden" name="auth_mode" value="signup">
+                            <input type="hidden" name="submit_label" value="signup">
+
+                            <div class="field-group">
+                                <label for="signupEmail">Email address</label>
+                                <div class="field-wrap">
+                                    <i class="fas fa-envelope"></i>
+                                    <input type="email" id="signupEmail" name="email" placeholder="name@example.com" value="{{ email_value }}" autocomplete="email" required>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="signupPassword">Password</label>
+                                <div class="field-wrap">
+                                    <i class="fas fa-lock"></i>
+                                    <input type="password" id="signupPassword" name="password" placeholder="Create a password" autocomplete="new-password" required>
+                                    <button type="button" class="password-toggle" data-target="signupPassword" aria-label="Show password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <small class="field-hint">Use at least one uppercase letter and one special character.</small>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="confirmPassword">Confirm password</label>
+                                <div class="field-wrap">
+                                    <i class="fas fa-lock"></i>
+                                    <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter your password" autocomplete="new-password" required>
+                                    <button type="button" class="password-toggle" data-target="confirmPassword" aria-label="Show password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <span class="helper-link">We will wire the database-backed account creation next.</span>
+                            </div>
+
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-user-plus"></i>
+                                Sign In
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="form-note">
+                        <i class="fas fa-circle-info"></i>
+                        <p>Use your account to access profile and previous analysis history.</p>
+                    </div>
+
+                    <a href="{{ url_for('home') }}" class="secondary-link">
+                        Continue exploring without signing in
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const tabs = document.querySelectorAll('.auth-tab');
+        const forms = document.querySelectorAll('.auth-form');
+
+        function setActiveTab(tabName) {
+            tabs.forEach((tab) => {
+                const isActive = tab.dataset.tab === tabName;
+                tab.classList.toggle('active', isActive);
+                tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            forms.forEach((form) => {
+                const isActive = form.id === `${tabName}Form`;
+                form.classList.toggle('active', isActive);
+                form.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+            });
+        }
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => setActiveTab(tab.dataset.tab));
+        });
+
+        const passwordToggles = document.querySelectorAll('.password-toggle');
+        passwordToggles.forEach((toggle) => {
+            toggle.addEventListener('click', () => {
+                const targetId = toggle.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                if (!input) {
+                    return;
+                }
+
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                toggle.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+
+                const icon = toggle.querySelector('i');
+                if (icon) {
+                    icon.className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
+                }
+            });
+        });
+
+        setActiveTab('{{ active_tab }}');
+    </script>
+</body>
+</html>
